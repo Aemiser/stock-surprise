@@ -5,7 +5,7 @@ main{padding-block:25px 48px}small,p,footer{color:#b39f85}p{line-height:1.85;mar
 article{position:relative;overflow:hidden;background:#1a1512;border:1px solid #503a29;border-radius:18px;margin:20px 0;padding:20px}.ticket{background:linear-gradient(135deg,#30271c,#211b16);padding-top:24px;margin:28px 0 25px}.ticket:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:repeating-linear-gradient(90deg,#ce0f30 0 28px,#ffcf50 28px 56px)}label{display:flex;justify-content:space-between;padding:6px 0;color:#baa78d;border-bottom:1px dashed #ffffff12;font-size:14px}b{color:#fff5e8}label i{filter:blur(6px);color:#ff1437;font-style:normal;font-weight:bold;background:#bf0a25aa}.grid{display:flex;gap:10px;margin-top:18px}.grid>div{flex:1;text-align:center;background:#382a17;color:#ffce52;padding:13px 0;border-radius:13px;font:600 clamp(16px,4.4vw,21px) Georgia,serif;border:1px solid #ffffff0a}small{display:block;font:12px/1.7 system-ui;letter-spacing:1px;margin-top:5px}footer{text-align:center;font-size:12px;margin:12px auto;line-height:2}.green{color:#24d28d}.red,.price{color:#ff3852}.price{font-size:clamp(40px,11vw,52px)}.seal{position:absolute;right:16px;top:16px;transform:rotate(7deg);color:#ff3852;border:2px solid;padding:2px 10px;letter-spacing:4px;border-radius:5px}.stamp{position:absolute;right:12px;top:176px;border:3px double;border-radius:50%;width:102px;height:102px;display:grid;place-content:center;text-align:center;color:#ff4259;transform:rotate(-17deg);font:bold 15px/1.5 serif;pointer-events:none}
 #count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#count button,.ghost,dialog{background:#181411;border:1px solid #725638;color:#fff6e7;box-shadow:none}#count button{height:44px;font-size:15px;letter-spacing:0;border-radius:10px}#count button:nth-child(n+5){grid-column:span 2}#count .active{background:#cc0b2b}dialog{border-radius:18px;width:min(90%,360px);padding:25px}dialog::backdrop{background:#000b}.spin{margin:55px auto 30px;width:76px;height:76px;border:6px solid #403427;border-left-color:#df1032;border-radius:50%;animation:rotate .9s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}.step{margin:22px 0;opacity:.3}.done{opacity:1;color:#4ed697}section{height:10px;border-radius:10px;background:#382d21;overflow:hidden}section div{height:100%;background:linear-gradient(90deg,#a00322,#ff4861);border-radius:10px}#rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}#rain i{position:absolute;width:8px;height:12px;animation:fall linear infinite}@keyframes fall{from{transform:translateY(-5vh) rotate(20deg)}to{transform:translateY(105vh) rotate(760deg)}}@media(prefers-reduced-motion:reduce){#rain{display:none}aside div{animation:none}}
 </style>
-<header><nav><button onclick="goHome()" aria-label="返回">〈</button><b>领取你的股票</b><button onclick="info.showModal()" aria-label="说明">···</button></nav><aside><div id="ticker"></div></aside></header>
+<header><nav><button onclick="goHome()" aria-label="返回">〈</button><b>领取你的股票</b><button id="carol" style="font-size:21px;letter-spacing:0" aria-label="圣诞音乐" aria-pressed="false" title="播放圣诞音乐">♪</button><button onclick="info.showModal()" aria-label="说明">···</button></nav><aside><div id="ticker"></div></aside></header>
 <div id="rain"></div><main id="page"></main>
 <dialog id="info"><h3>关于这份“股票”</h3><p>这是一个讽刺玩笑，数字和情节沿用视频设定，不代表真实派发。无需填写身份信息，也不会产生任何债务。</p><button onclick="info.close()">知道了</button></dialog>
 <script>
@@ -28,4 +28,61 @@ function result(){show(2,'  ◆  好消息：不限量    ◆  债务已到账  
 <article><h3>全家一起领，更热闹</h3><div id="count"></div><h2 id="total" style="font-size:25px"></h2><small>一家三口，整整齐齐，谁也别想跑。</small></article><div class="grid"><button class="ghost" onclick="home()">我拒绝领取</button><button onclick="claim()">再来一份</button></div><footer>人 人 是 股 东 · 人 人 有 账 单<br>视频情节复刻，仅供娱乐，不涉及真实股票或债务。</footer>`;calc(3)}
 function calc(n){count.innerHTML=Array.from({length:6},(_,i)=>'<button onclick="calc('+ (i+1)+')" class="'+(i+1===n?'active':'')+'">'+(i+1)+' 口人</button>').join('');total.innerHTML='你家 <em>'+n+'</em> 口人，合计领到 <span class="red">−¥'+(1731*n).toLocaleString('en-US')+'</span>';total.nextElementSibling.textContent=n===3?'一家三口，整整齐齐，谁也别想跑。':'每人一份，按每份 ¥1,731 计算。'}
 home()
+</script><script>
+(()=>{
+const btn=document.getElementById('carol')
+let ctx,started=false,busy=false
+function play(){
+  // We Wish You a Merry Christmas, eighth-note units
+  const verse='G2 c2c1d1c1B1 A2A2A2 d2d1e1d1c1 B2G2G2 e2e1f1e1d1 c2A2G1G1 A2d2B2 c4'
+  const bridge='G2 c2c2c2 B4B2 c2B2A2 G4G2 d2e2d2 c2g2G1G1 A2d2B2 c4'
+  const score=(verse+bridge).match(/[GABcdefg]\d/g)
+  const unit=.255,rate=24000
+  const buf=ctx.createBuffer(1,Math.round(score.reduce((s,n)=>s+Number(n[1]),0)*unit*rate),rate)
+  const data=buf.getChannelData(0)
+  function bell(midi,beat,vol,duration){
+    const w=2*Math.PI*440*2**((midi-69)/12)
+    const start=Math.round(beat*unit*rate)
+    for(let i=0;i<duration*rate;i++){
+      const t=i/rate
+      data[(start+i)%data.length]+=vol*Math.min(1,t/.009,(duration-t)/.05)*Math.exp(-4*t)*
+        (Math.sin(w*t)+.28*Math.sin(2*w*t)*Math.exp(-6*t)+.12*Math.sin(3.01*w*t)*Math.exp(-9*t))
+    }
+  }
+  let beat=0
+  for(const n of score){
+    bell(({G:67,A:69,B:71,c:72,d:74,e:76,f:77,g:79})[n[0]],beat,.104,1.2)
+    beat+=Number(n[1])
+  }
+  ;[48,53,50,55,52,53,55,48,48,55,53,48,55,48,55,48].forEach((root,i)=>{
+    bell(root,2+i*6,.068,1.4)
+    bell(root+7,4+i*6,.036,.8)
+    bell(root+12,6+i*6,.03,.7)
+  })
+  const source=ctx.createBufferSource()
+  source.buffer=buf
+  source.loop=true
+  source.connect(ctx.destination)
+  source.start()
+}
+async function toggle(){
+  if(busy)return
+  busy=true
+  try{
+    if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();play()}
+    if(started&&ctx.state==='running')await ctx.suspend()
+    else await ctx.resume()
+    started=true
+    const on=ctx.state==='running'
+    btn.textContent=on?'♫':'♪'
+    btn.style.color=on?'#ffcf50':'#aaa'
+    btn.setAttribute('aria-pressed',String(on))
+    btn.title=on?'暂停圣诞音乐':'播放圣诞音乐'
+  }catch{btn.title='音乐无法播放，点击重试'}
+  finally{busy=false}
+}
+document.addEventListener('click',e=>{
+  if(btn.contains(e.target)||!started)toggle()
+},true)
+})()
 </script></html>
